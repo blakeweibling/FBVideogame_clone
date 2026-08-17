@@ -1,0 +1,2010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Bridge Horde — Gate Runner</title>
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Exo+2:wght@500;700;800&display=swap");
+
+    :root {
+      --mist: #7eb8d4;
+      --mist-deep: #3a6f8c;
+      --stone: #9aa3ad;
+      --stone-dark: #6d7680;
+      --accent: #ff3b3b;
+      --good: #2ecc71;
+      --knight: #3d7cff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #1a2a35;
+      font-family: "Exo 2", system-ui, sans-serif;
+      touch-action: none;
+      user-select: none;
+    }
+
+    #wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+    }
+
+    canvas {
+      display: block;
+      width: min(100vw, calc(100vh * 0.56));
+      height: min(100vh, calc(100vw / 0.56));
+      background: #5a9bb8;
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.45);
+      cursor: none;
+    }
+
+    #hud {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: grid;
+      place-items: center;
+    }
+
+    .panel {
+      pointer-events: auto;
+      text-align: center;
+      color: #f4f8fb;
+      padding: 28px 32px;
+      background: linear-gradient(180deg, rgba(18, 32, 44, 0.88), rgba(12, 22, 32, 0.92));
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      border-radius: 18px;
+      max-width: 90vw;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+    }
+
+    .panel h1 {
+      font-family: "Black Ops One", sans-serif;
+      font-size: clamp(1.8rem, 6vw, 2.8rem);
+      letter-spacing: 0.04em;
+      line-height: 1.05;
+      margin-bottom: 8px;
+      text-shadow: 0 4px 0 #1a3040, 0 0 24px rgba(61, 124, 255, 0.5);
+    }
+
+    .panel p {
+      opacity: 0.9;
+      margin: 8px 0 18px;
+      font-size: 0.98rem;
+    }
+
+    .panel button {
+      font-family: "Exo 2", sans-serif;
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border: none;
+      border-radius: 999px;
+      padding: 14px 28px;
+      cursor: pointer;
+      color: #102030;
+      background: linear-gradient(180deg, #ffe27a, #ffb347);
+      box-shadow: 0 6px 0 #c47a20, 0 12px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    .panel button:active {
+      transform: translateY(3px);
+      box-shadow: 0 3px 0 #c47a20, 0 8px 16px rgba(0, 0, 0, 0.3);
+    }
+
+    .panel button.secondary {
+      color: #e8f2fa;
+      background: linear-gradient(180deg, #3d5a70, #2a4154);
+      box-shadow: 0 6px 0 #1a2a35, 0 12px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    .panel button.secondary:active {
+      box-shadow: 0 3px 0 #1a2a35, 0 8px 16px rgba(0, 0, 0, 0.3);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 4px;
+    }
+
+    .name-field {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 6px;
+      text-align: left;
+      margin: 14px 0 16px;
+    }
+
+    .name-field label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.75;
+    }
+
+    .name-field input {
+      font-family: "Exo 2", sans-serif;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: #f4f8fb;
+      background: rgba(0, 0, 0, 0.35);
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      border-radius: 12px;
+      padding: 12px 14px;
+      outline: none;
+      width: min(280px, 72vw);
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .name-field input:focus {
+      border-color: #3d7cff;
+      box-shadow: 0 0 0 3px rgba(61, 124, 255, 0.25);
+    }
+
+    .hi-preview {
+      margin: 0 0 14px;
+      font-size: 0.9rem;
+      opacity: 0.9;
+      min-height: 1.2em;
+    }
+
+    .hi-preview strong {
+      color: #ffe27a;
+      font-weight: 800;
+    }
+
+    .scores-panel {
+      width: min(360px, 92vw);
+      max-height: min(78vh, 640px);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: 22px 20px;
+    }
+
+    .scores-panel h1 {
+      font-size: clamp(1.4rem, 5vw, 2rem);
+      margin-bottom: 4px;
+    }
+
+    .scores-list {
+      margin: 12px 0 16px;
+      overflow-y: auto;
+      text-align: left;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      max-height: 42vh;
+    }
+
+    .score-row {
+      display: grid;
+      grid-template-columns: 28px 1fr auto;
+      gap: 8px;
+      align-items: center;
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.88rem;
+    }
+
+    .score-row:last-child { border-bottom: none; }
+    .score-row.top { background: rgba(255, 226, 122, 0.1); }
+    .score-row .rank { font-weight: 800; color: #ffe27a; }
+    .score-row .who { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .score-row .meta { font-size: 0.72rem; opacity: 0.7; font-weight: 500; }
+    .score-row .pts { font-weight: 800; color: #7CFFB2; white-space: nowrap; }
+    .scores-empty { padding: 18px; text-align: center; opacity: 0.7; font-size: 0.9rem; }
+
+    .hidden { display: none !important; }
+
+    #topbar {
+      position: absolute;
+      top: 2.5%;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .chip {
+      min-width: 64px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: #fff;
+      text-align: center;
+      background: rgba(20, 30, 40, 0.7);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      text-shadow: 0 2px 0 rgba(0, 0, 0, 0.4);
+    }
+
+    .chip.units { border-color: #3d7cff; background: rgba(30, 60, 120, 0.75); }
+    .chip.level { border-color: #ff3b3b; background: rgba(120, 30, 30, 0.75); }
+    .chip.name { border-color: #ffe27a; background: rgba(80, 60, 20, 0.75); max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.95rem; }
+
+    #hint {
+      position: absolute;
+      bottom: 3%;
+      left: 50%;
+      transform: translateX(-50%);
+      color: rgba(255, 255, 255, 0.75);
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-align: center;
+      pointer-events: none;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+    }
+  </style>
+</head>
+<body>
+  <div id="wrap">
+    <canvas id="game" width="540" height="960"></canvas>
+    <div id="hud">
+      <div id="topbar" class="hidden">
+        <div class="chip name" id="nameChip">Hero</div>
+        <div class="chip units" id="unitChip">1</div>
+        <div class="chip level" id="levelChip">LVL 1</div>
+      </div>
+      <div id="hint" class="hidden">Drag / ← → to strafe · Auto-fire</div>
+
+      <div class="panel" id="titlePanel">
+        <h1>BRIDGE<br>HORDE</h1>
+        <p>10 bridges. Math gates. Growing hordes.<br>Pick the right gate — or get overrun.</p>
+        <div class="name-field">
+          <label for="playerName">Player name</label>
+          <input id="playerName" type="text" maxlength="16" placeholder="Enter your name" autocomplete="nickname" />
+        </div>
+        <p class="hi-preview" id="hiPreview"></p>
+        <div class="btn-row">
+          <button id="startBtn">Play</button>
+          <button class="secondary" id="scoresBtn" type="button">Scores</button>
+          <button class="secondary" id="titleClearScoresBtn" type="button">Clear Scores</button>
+        </div>
+      </div>
+
+      <div class="panel scores-panel hidden" id="scoresPanel">
+        <h1>HIGH SCORES</h1>
+        <p style="margin-bottom: 0;">Saved on this device across sessions.</p>
+        <div class="scores-list" id="scoresList"></div>
+        <div class="btn-row">
+          <button id="scoresBackBtn" type="button">Back</button>
+          <button class="secondary" id="clearScoresBtn" type="button">Clear High Scores</button>
+        </div>
+      </div>
+
+      <div class="panel hidden" id="endPanel">
+        <h1 id="endTitle">DEFEAT</h1>
+        <p id="endMsg">The horde overran the bridge.</p>
+        <p class="hi-preview" id="endScoreNote"></p>
+        <div class="btn-row">
+          <button id="retryBtn">Try Again</button>
+          <button class="secondary" id="menuBtn" type="button">Menu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+(() => {
+  const canvas = document.getElementById("game");
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width;
+  const H = canvas.height;
+
+  const titlePanel = document.getElementById("titlePanel");
+  const endPanel = document.getElementById("endPanel");
+  const scoresPanel = document.getElementById("scoresPanel");
+  const endTitle = document.getElementById("endTitle");
+  const endMsg = document.getElementById("endMsg");
+  const endScoreNote = document.getElementById("endScoreNote");
+  const topbar = document.getElementById("topbar");
+  const hint = document.getElementById("hint");
+  const unitChip = document.getElementById("unitChip");
+  const levelChip = document.getElementById("levelChip");
+  const nameChip = document.getElementById("nameChip");
+  const playerNameInput = document.getElementById("playerName");
+  const hiPreview = document.getElementById("hiPreview");
+  const scoresList = document.getElementById("scoresList");
+
+  const STORAGE_NAME = "bridgeHorde.playerName";
+  const STORAGE_SCORES = "bridgeHorde.scores";
+  const MAX_HISTORY = 30;
+
+  // Bridge geometry in screen space (perspective fake)
+  const bridgeTopW = 180;
+  const bridgeBotW = 420;
+  const bridgeTopY = 80;
+  const bridgeBotY = H - 40;
+
+  const GOOD = "#2ecc71";
+  const BAD = "#e74c3c";
+
+  const isBadOp = (op) => op === "-" || op === "/";
+
+  const gate = (z, x, op, value, reach) => {
+    const bad = isBadOp(op);
+    return {
+      type: "gate",
+      z,
+      x,
+      op,
+      value,
+      color: bad ? BAD : GOOD,
+      hit: false,
+      // Half-width in bridge coords (0.5 ≈ full bridge). Reds span much wider.
+      reach: reach ?? (bad ? 0.34 : 0.14),
+    };
+  };
+
+  /** Classic video layout: thin reward on one edge, fat tax covering the rest. */
+  const taxRow = (z, badOp, badVal, goodOp, goodVal, goodSide = "left") => {
+    if (goodSide === "left") {
+      return [
+        gate(z, 0.16, goodOp, goodVal, 0.11),
+        gate(z, 0.64, badOp, badVal, 0.38),
+      ];
+    }
+    return [
+      gate(z, 0.36, badOp, badVal, 0.38),
+      gate(z, 0.84, goodOp, goodVal, 0.11),
+    ];
+  };
+
+  /** Two gates side-by-side (left / right). */
+  const pairRow = (z, left, right) => {
+    const [lo, lv, lr] = left;
+    const [ro, rv, rr] = right;
+    return [gate(z, 0.28, lo, lv, lr), gate(z, 0.72, ro, rv, rr)];
+  };
+
+  /** Three gates across the bridge. */
+  const tripleRow = (z, a, b, c) => [
+    gate(z, 0.18, a[0], a[1], a[2]),
+    gate(z, 0.5, b[0], b[1], b[2]),
+    gate(z, 0.82, c[0], c[1], c[2]),
+  ];
+
+  const horde = (z, x, count, width = 0.6) => ({
+    type: "horde",
+    z,
+    x,
+    count,
+    hpEach: 1,
+    width,
+    alive: true,
+  });
+
+  const boss = (z, x, kind, hp) => ({
+    type: "boss",
+    z,
+    x,
+    kind,
+    hp,
+    maxHp: hp,
+    alive: true,
+  });
+
+  const LEVELS = [
+    {
+      name: "First Bridge",
+      startUnits: 3,
+      speed: 92,
+      entities: [
+        ...taxRow(220, "-", 2, "+", 5, "left"),
+        ...pairRow(340, ["+", 4, 0.13], ["-", 3]),
+        { type: "pickup", z: 460, x: 0.22, kind: "gatling", hit: false },
+        ...taxRow(460, "-", 5, "+", 3, "left"),
+        horde(600, 0.5, 40, 0.5),
+        ...tripleRow(740, ["/", 2], ["+", 6, 0.12], ["-", 4]),
+        ...taxRow(880, "-", 8, "x", 2, "right"),
+        ...pairRow(1000, ["-", 6], ["+", 8, 0.13]),
+        horde(1140, 0.55, 60, 0.65),
+        ...taxRow(1280, "/", 2, "+", 10, "left"),
+        ...pairRow(1400, ["+", 5, 0.12], ["-", 10]),
+        boss(1550, 0.5, "ogre", 220),
+        ...taxRow(1700, "-", 7, "+", 12, "right"),
+        { type: "finish", z: 1880 },
+      ],
+    },
+    {
+      name: "Gate Gauntlet",
+      startUnits: 4,
+      speed: 98,
+      entities: [
+        ...pairRow(200, ["+", 4, 0.13], ["-", 4]),
+        ...tripleRow(320, ["-", 5], ["+", 7, 0.11], ["/", 2]),
+        ...taxRow(440, "-", 10, "x", 2, "left"),
+        horde(580, 0.45, 55, 0.55),
+        ...pairRow(700, ["/", 2], ["+", 8, 0.12]),
+        ...taxRow(820, "-", 14, "+", 5, "right"),
+        { type: "pickup", z: 940, x: 0.2, kind: "godzilla", hit: false, hp: 120 },
+        ...taxRow(940, "/", 3, "+", 6, "left"),
+        ...tripleRow(1080, ["+", 10, 0.11], ["-", 12], ["/", 2]),
+        horde(1220, 0.5, 90, 0.75),
+        ...taxRow(1360, "-", 18, "x", 2, "left"),
+        ...pairRow(1480, ["-", 8], ["+", 14, 0.12]),
+        ...tripleRow(1600, ["/", 2], ["-", 15], ["+", 9, 0.11]),
+        boss(1780, 0.3, "godzilla", 280),
+        boss(1780, 0.7, "ogre", 250),
+        ...taxRow(1960, "-", 12, "+", 16, "right"),
+        { type: "finish", z: 2150 },
+      ],
+    },
+    {
+      name: "Divide & Conquer",
+      startUnits: 5,
+      speed: 102,
+      entities: [
+        ...taxRow(180, "/", 2, "x", 2, "left"),
+        ...pairRow(300, ["-", 6], ["+", 8, 0.13]),
+        ...tripleRow(420, ["/", 2], ["-", 8], ["+", 10, 0.11]),
+        { type: "pickup", z: 540, x: 0.78, kind: "gatling", hit: false },
+        ...taxRow(540, "-", 12, "+", 4, "right"),
+        horde(680, 0.5, 75, 0.6),
+        ...taxRow(820, "/", 3, "x", 2, "left"),
+        ...pairRow(940, ["+", 9, 0.12], ["-", 20]),
+        ...tripleRow(1060, ["-", 10], ["/", 2], ["+", 12, 0.11]),
+        horde(1200, 0.35, 60, 0.45),
+        horde(1240, 0.7, 60, 0.45),
+        ...taxRow(1380, "-", 22, "x", 2, "right"),
+        ...pairRow(1500, ["/", 2], ["+", 18, 0.12]),
+        { type: "pickup", z: 1640, x: 0.22, kind: "godzilla", hit: false, hp: 160 },
+        ...taxRow(1640, "/", 3, "+", 8, "left"),
+        boss(1820, 0.5, "godzilla", 380),
+        ...tripleRow(1980, ["-", 16], ["+", 14, 0.11], ["/", 2]),
+        ...taxRow(2120, "-", 25, "x", 2, "left"),
+        horde(2280, 0.5, 120, 0.8),
+        { type: "finish", z: 2480 },
+      ],
+    },
+    {
+      name: "Twin Fangs",
+      startUnits: 6,
+      speed: 108,
+      entities: [
+        ...tripleRow(200, ["+", 4, 0.11], ["-", 8], ["/", 2]),
+        ...taxRow(340, "-", 12, "x", 2, "right"),
+        ...pairRow(460, ["/", 2], ["+", 12, 0.12]),
+        horde(600, 0.5, 85, 0.7),
+        ...taxRow(740, "-", 28, "+", 8, "left"),
+        ...tripleRow(880, ["+", 10, 0.11], ["/", 3], ["-", 14]),
+        { type: "pickup", z: 1020, x: 0.24, kind: "gatling", hit: false },
+        ...taxRow(1020, "-", 18, "+", 6, "left"),
+        horde(1180, 0.3, 70, 0.4),
+        horde(1220, 0.7, 70, 0.4),
+        ...pairRow(1380, ["x", 2, 0.12], ["/", 2]),
+        ...taxRow(1520, "-", 30, "+", 20, "right"),
+        ...tripleRow(1660, ["-", 16], ["+", 15, 0.11], ["/", 2]),
+        boss(1840, 0.28, "godzilla", 420),
+        boss(1840, 0.72, "ogre", 400),
+        ...taxRow(2020, "/", 3, "+", 22, "left"),
+        ...pairRow(2160, ["-", 20], ["x", 2, 0.12]),
+        horde(2320, 0.5, 150, 0.85),
+        ...taxRow(2480, "-", 24, "+", 18, "right"),
+        { type: "finish", z: 2680 },
+      ],
+    },
+    {
+      name: "Mist Spire",
+      startUnits: 8,
+      speed: 112,
+      entities: [
+        ...pairRow(180, ["x", 2, 0.12], ["-", 10]),
+        ...tripleRow(300, ["-", 12], ["/", 2], ["+", 10, 0.11]),
+        ...taxRow(420, "-", 18, "+", 8, "left"),
+        { type: "pickup", z: 540, x: 0.2, kind: "gatling", hit: false },
+        ...taxRow(540, "/", 3, "+", 5, "left"),
+        horde(680, 0.5, 100, 0.75),
+        ...taxRow(820, "-", 32, "x", 2, "right"),
+        ...pairRow(940, ["/", 2], ["-", 16]),
+        horde(1060, 0.35, 55, 0.4),
+        horde(1100, 0.7, 55, 0.4),
+        ...tripleRow(1240, ["+", 12, 0.11], ["-", 28], ["/", 2]),
+        { type: "pickup", z: 1380, x: 0.78, kind: "godzilla", hit: false, hp: 200 },
+        ...taxRow(1380, "/", 2, "+", 10, "right"),
+        horde(1540, 0.3, 80, 0.42),
+        horde(1580, 0.7, 80, 0.42),
+        ...taxRow(1720, "-", 35, "x", 2, "left"),
+        ...pairRow(1860, ["/", 3], ["+", 16, 0.12]),
+        boss(2040, 0.25, "godzilla", 520),
+        boss(2040, 0.75, "ogre", 500),
+        ...tripleRow(2220, ["-", 22], ["+", 20, 0.11], ["/", 2]),
+        ...taxRow(2380, "-", 40, "x", 2, "right"),
+        horde(2540, 0.5, 180, 0.9),
+        ...taxRow(2700, "/", 2, "+", 24, "left"),
+        boss(2880, 0.5, "godzilla", 650),
+        ...pairRow(3040, ["-", 20], ["+", 18, 0.12]),
+        { type: "finish", z: 3220 },
+      ],
+    },
+    {
+      name: "Iron Tide",
+      startUnits: 8,
+      speed: 116,
+      entities: [
+        ...tripleRow(180, ["+", 8, 0.11], ["-", 14], ["/", 2]),
+        ...taxRow(320, "-", 20, "x", 2, "left"),
+        horde(460, 0.5, 110, 0.7),
+        ...pairRow(600, ["/", 2], ["-", 18]),
+        ...taxRow(720, "-", 26, "+", 12, "right"),
+        horde(860, 0.3, 70, 0.4),
+        horde(900, 0.7, 70, 0.4),
+        { type: "pickup", z: 1040, x: 0.22, kind: "gatling", hit: false },
+        ...taxRow(1040, "-", 30, "+", 6, "left"),
+        ...tripleRow(1180, ["x", 2, 0.11], ["/", 3], ["-", 22]),
+        horde(1340, 0.5, 140, 0.8),
+        ...taxRow(1500, "-", 40, "+", 16, "right"),
+        ...pairRow(1640, ["/", 2], ["-", 24]),
+        horde(1780, 0.35, 90, 0.45),
+        horde(1820, 0.7, 90, 0.45),
+        { type: "pickup", z: 1960, x: 0.78, kind: "godzilla", hit: false, hp: 240 },
+        ...taxRow(1960, "/", 3, "x", 2, "right"),
+        boss(2160, 0.3, "godzilla", 700),
+        boss(2160, 0.7, "ogre", 680),
+        ...tripleRow(2340, ["-", 28], ["+", 20, 0.11], ["/", 2]),
+        ...taxRow(2500, "-", 45, "+", 22, "left"),
+        horde(2660, 0.5, 200, 0.9),
+        horde(2800, 0.4, 80, 0.5),
+        horde(2840, 0.65, 80, 0.5),
+        ...taxRow(3000, "/", 2, "x", 2, "right"),
+        boss(3180, 0.5, "ogre", 780),
+        { type: "finish", z: 3380 },
+      ],
+    },
+    {
+      name: "Bloody Fork",
+      startUnits: 9,
+      speed: 120,
+      entities: [
+        ...taxRow(160, "-", 16, "x", 2, "left"),
+        ...pairRow(280, ["/", 2], ["+", 10, 0.12]),
+        horde(420, 0.5, 100, 0.65),
+        ...tripleRow(560, ["-", 22], ["/", 2], ["+", 12, 0.11]),
+        ...taxRow(700, "-", 35, "x", 2, "right"),
+        horde(840, 0.28, 85, 0.38),
+        horde(880, 0.72, 85, 0.38),
+        { type: "pickup", z: 1020, x: 0.5, kind: "gatling", hit: false },
+        ...taxRow(1020, "-", 28, "+", 8, "left"),
+        ...pairRow(1160, ["+", 14, 0.12], ["-", 38]),
+        horde(1320, 0.5, 160, 0.85),
+        ...tripleRow(1480, ["/", 3], ["-", 30], ["x", 2, 0.11]),
+        ...taxRow(1620, "-", 42, "+", 18, "right"),
+        horde(1760, 0.3, 95, 0.42),
+        horde(1800, 0.55, 95, 0.35),
+        horde(1840, 0.8, 95, 0.35),
+        { type: "pickup", z: 2000, x: 0.2, kind: "godzilla", hit: false, hp: 280 },
+        ...taxRow(2000, "/", 2, "+", 12, "left"),
+        boss(2200, 0.25, "godzilla", 820),
+        boss(2200, 0.75, "ogre", 800),
+        ...pairRow(2380, ["+", 24, 0.12], ["-", 50]),
+        ...taxRow(2520, "/", 3, "x", 2, "left"),
+        horde(2680, 0.5, 220, 0.9),
+        ...tripleRow(2840, ["-", 32], ["+", 16, 0.11], ["/", 2]),
+        horde(3000, 0.35, 110, 0.45),
+        horde(3040, 0.7, 110, 0.45),
+        boss(3240, 0.5, "godzilla", 950),
+        ...taxRow(3400, "-", 28, "+", 20, "right"),
+        { type: "finish", z: 3600 },
+      ],
+    },
+    {
+      name: "Kaiju Corridor",
+      startUnits: 10,
+      speed: 124,
+      entities: [
+        ...tripleRow(180, ["+", 10, 0.11], ["-", 20], ["/", 2]),
+        ...taxRow(320, "-", 28, "x", 2, "right"),
+        horde(460, 0.5, 130, 0.75),
+        ...pairRow(600, ["/", 2], ["-", 24]),
+        ...taxRow(740, "-", 36, "+", 14, "left"),
+        horde(880, 0.3, 90, 0.4),
+        horde(920, 0.7, 90, 0.4),
+        { type: "pickup", z: 1060, x: 0.24, kind: "gatling", hit: false },
+        ...taxRow(1060, "-", 32, "+", 8, "left"),
+        boss(1220, 0.5, "ogre", 700),
+        ...tripleRow(1380, ["+", 18, 0.11], ["/", 3], ["-", 40]),
+        ...taxRow(1520, "-", 48, "x", 2, "right"),
+        horde(1680, 0.5, 180, 0.85),
+        horde(1840, 0.3, 100, 0.4),
+        horde(1880, 0.7, 100, 0.4),
+        { type: "pickup", z: 2040, x: 0.78, kind: "godzilla", hit: false, hp: 320 },
+        ...taxRow(2040, "/", 2, "+", 14, "right"),
+        boss(2240, 0.28, "godzilla", 980),
+        boss(2240, 0.72, "godzilla", 980),
+        ...pairRow(2420, ["/", 2], ["-", 55]),
+        ...taxRow(2560, "-", 60, "+", 28, "left"),
+        horde(2720, 0.5, 240, 0.92),
+        ...tripleRow(2880, ["x", 2, 0.11], ["-", 50], ["/", 3]),
+        horde(3040, 0.35, 120, 0.45),
+        horde(3080, 0.7, 120, 0.45),
+        boss(3280, 0.3, "ogre", 1100),
+        boss(3280, 0.7, "godzilla", 1150),
+        ...taxRow(3460, "-", 35, "+", 22, "right"),
+        { type: "finish", z: 3660 },
+      ],
+    },
+    {
+      name: "Endless March",
+      startUnits: 11,
+      speed: 128,
+      entities: [
+        ...taxRow(160, "/", 2, "x", 2, "left"),
+        ...pairRow(280, ["-", 22], ["+", 12, 0.12]),
+        horde(420, 0.5, 120, 0.7),
+        ...tripleRow(560, ["-", 28], ["/", 2], ["+", 14, 0.11]),
+        ...taxRow(700, "-", 40, "x", 2, "right"),
+        horde(840, 0.28, 95, 0.4),
+        horde(880, 0.55, 95, 0.35),
+        horde(920, 0.82, 95, 0.35),
+        { type: "pickup", z: 1060, x: 0.2, kind: "gatling", hit: false },
+        ...taxRow(1060, "-", 34, "+", 10, "left"),
+        horde(1220, 0.5, 200, 0.88),
+        ...pairRow(1380, ["/", 3], ["-", 36]),
+        ...taxRow(1520, "-", 50, "x", 2, "left"),
+        horde(1680, 0.3, 110, 0.42),
+        horde(1720, 0.7, 110, 0.42),
+        boss(1900, 0.5, "ogre", 1000),
+        ...tripleRow(2060, ["+", 20, 0.11], ["-", 55], ["/", 2]),
+        ...taxRow(2200, "-", 58, "+", 18, "right"),
+        horde(2360, 0.5, 160, 0.8),
+        horde(2500, 0.35, 120, 0.45),
+        horde(2540, 0.7, 120, 0.45),
+        { type: "pickup", z: 2700, x: 0.5, kind: "godzilla", hit: false, hp: 360 },
+        ...taxRow(2700, "/", 2, "+", 12, "left"),
+        boss(2900, 0.25, "godzilla", 1200),
+        boss(2900, 0.75, "ogre", 1180),
+        ...pairRow(3080, ["/", 2], ["-", 65]),
+        ...taxRow(3220, "-", 70, "+", 30, "right"),
+        horde(3380, 0.5, 280, 0.95),
+        ...tripleRow(3540, ["x", 2, 0.11], ["-", 48], ["/", 3]),
+        horde(3700, 0.3, 130, 0.45),
+        horde(3740, 0.55, 130, 0.4),
+        horde(3780, 0.8, 130, 0.4),
+        boss(3980, 0.5, "godzilla", 1400),
+        ...taxRow(4140, "-", 40, "+", 24, "left"),
+        { type: "finish", z: 4350 },
+      ],
+    },
+    {
+      name: "Throne of Ash",
+      startUnits: 12,
+      speed: 132,
+      entities: [
+        ...tripleRow(160, ["x", 2, 0.11], ["+", 12, 0.11], ["/", 2]),
+        ...taxRow(300, "-", 30, "+", 10, "left"),
+        horde(440, 0.5, 140, 0.75),
+        ...pairRow(580, ["-", 35], ["/", 2]),
+        ...taxRow(720, "-", 45, "x", 2, "right"),
+        horde(860, 0.28, 100, 0.4),
+        horde(900, 0.55, 100, 0.35),
+        horde(940, 0.82, 100, 0.35),
+        { type: "pickup", z: 1080, x: 0.24, kind: "gatling", hit: false },
+        ...taxRow(1080, "-", 38, "+", 10, "left"),
+        boss(1240, 0.5, "ogre", 1100),
+        ...tripleRow(1400, ["/", 3], ["-", 50], ["+", 18, 0.11]),
+        ...taxRow(1540, "-", 60, "x", 2, "left"),
+        horde(1700, 0.5, 220, 0.9),
+        horde(1860, 0.3, 120, 0.42),
+        horde(1900, 0.7, 120, 0.42),
+        { type: "pickup", z: 2060, x: 0.78, kind: "godzilla", hit: false, hp: 400 },
+        ...taxRow(2060, "/", 2, "+", 16, "right"),
+        boss(2260, 0.25, "godzilla", 1350),
+        boss(2260, 0.75, "godzilla", 1350),
+        ...pairRow(2440, ["/", 2], ["-", 70]),
+        ...taxRow(2580, "-", 75, "x", 2, "left"),
+        horde(2740, 0.5, 260, 0.92),
+        horde(2900, 0.3, 140, 0.45),
+        horde(2940, 0.55, 140, 0.4),
+        horde(2980, 0.8, 140, 0.4),
+        ...tripleRow(3140, ["+", 24, 0.11], ["-", 80], ["/", 2]),
+        ...taxRow(3280, "-", 85, "x", 2, "right"),
+        boss(3480, 0.3, "ogre", 1500),
+        boss(3480, 0.7, "godzilla", 1600),
+        ...pairRow(3660, ["/", 2], ["-", 55]),
+        ...taxRow(3800, "-", 90, "+", 28, "left"),
+        horde(3960, 0.5, 320, 0.95),
+        boss(4160, 0.5, "godzilla", 2000),
+        ...taxRow(4320, "/", 2, "x", 2, "right"),
+        { type: "finish", z: 4550 },
+      ],
+    },
+  ];
+
+  const state = {
+    mode: "title", // title | play | win | lose | clear | scores
+    levelIndex: 0,
+    t: 0,
+    scroll: 0,
+    playerX: 0.5,
+    units: 1,
+    weapon: "crossbow",
+    fireCd: 0,
+    bullets: [],
+    particles: [],
+    floatTexts: [],
+    keys: { left: false, right: false },
+    dragging: false,
+    dragX: 0,
+    worldZ: 0,
+    speed: 95,
+    scoreDamage: 0,
+    totalDamage: 0,
+    gunnerBonus: 0,
+    entities: [],
+    shake: 0,
+    playerName: "Hero",
+    runId: null,
+    levelsCleared: 0,
+    carriedUnits: null,
+    levelStartUnits: null,
+  };
+
+  function loadScores() {
+    try {
+      const raw = localStorage.getItem(STORAGE_SCORES);
+      const list = raw ? JSON.parse(raw) : [];
+      return Array.isArray(list) ? list : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveScores(list) {
+    localStorage.setItem(STORAGE_SCORES, JSON.stringify(list.slice(0, MAX_HISTORY)));
+  }
+
+  function loadSavedName() {
+    const saved = localStorage.getItem(STORAGE_NAME);
+    if (saved && saved.trim()) return saved.trim().slice(0, 16);
+    return "";
+  }
+
+  function persistName(name) {
+    localStorage.setItem(STORAGE_NAME, name);
+  }
+
+  function normalizeName(raw) {
+    const cleaned = String(raw || "").trim().replace(/\s+/g, " ").slice(0, 16);
+    return cleaned || "Hero";
+  }
+
+  /**
+   * Diminishing gunner bonus per bridge clear.
+   * Bigger armies still score more, but payout soft-caps (no n² explosion).
+   * ~10 → 200 · ~100 → 1.2k · ~1k → 4k · ~1e6 → ~25k
+   */
+  function gunnerClearBonus(units) {
+    const n = Math.max(0, Math.floor(units));
+    if (n <= 0) return 0;
+    const linear = Math.min(n, 400) * 5; // full value on the first 400
+    const logPart = 180 * Math.log2(1 + n);
+    const sqrtPart = 18 * Math.sqrt(n);
+    return Math.floor(linear + logPart + sqrtPart);
+  }
+
+  function computeScore({ totalDamage, levelsCleared, gunnerBonus, cleared }) {
+    return (
+      Math.floor(totalDamage) +
+      Math.floor(gunnerBonus || 0) +
+      levelsCleared * 500 +
+      (cleared ? 2000 : 0)
+    );
+  }
+
+  function formatScore(n) {
+    const v = Math.floor(Number(n) || 0);
+    if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(v >= 10_000_000 ? 1 : 2)}M`;
+    if (v >= 10_000) return `${(v / 1000).toFixed(v >= 100_000 ? 0 : 1)}k`;
+    return v.toLocaleString();
+  }
+
+  function formatUnits(n) {
+    const v = Math.max(0, Math.floor(Number(n) || 0));
+    if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(2)}M`;
+    if (v >= 10_000) return `${(v / 1000).toFixed(1)}k`;
+    return v.toLocaleString();
+  }
+
+  function rankedScores() {
+    return loadScores()
+      .slice()
+      .sort((a, b) => b.score - a.score || b.date - a.date);
+  }
+
+  function bestScore() {
+    const ranked = rankedScores();
+    return ranked[0] || null;
+  }
+
+  function upsertRunScore({ cleared }) {
+    const name = state.playerName;
+    const levelsCleared = state.levelsCleared;
+    const score = computeScore({
+      totalDamage: state.totalDamage,
+      levelsCleared,
+      gunnerBonus: state.gunnerBonus,
+      cleared: !!cleared,
+    });
+    const entry = {
+      runId: state.runId,
+      name,
+      score,
+      damage: Math.floor(state.totalDamage),
+      gunnerBonus: Math.floor(state.gunnerBonus),
+      level: state.levelIndex + 1,
+      levelsCleared,
+      cleared: !!cleared,
+      date: Date.now(),
+    };
+    const list = loadScores().filter((e) => e.runId !== state.runId);
+    list.unshift(entry);
+    saveScores(list);
+    return entry;
+  }
+
+  function formatDate(ts) {
+    try {
+      return new Date(ts).toLocaleDateString(undefined, {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      });
+    } catch {
+      return "";
+    }
+  }
+
+  function refreshHiPreview() {
+    const best = bestScore();
+    if (!best) {
+      hiPreview.textContent = "No high scores yet — be the first.";
+      return;
+    }
+    hiPreview.innerHTML = `Top score: <strong>${formatScore(best.score)}</strong> — ${escapeHtml(best.name)}`;
+  }
+
+  function escapeHtml(s) {
+    return String(s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function renderScoresList() {
+    const ranked = rankedScores();
+    if (!ranked.length) {
+      scoresList.innerHTML = `<div class="scores-empty">No runs saved yet.<br>Finish a bridge to post a score.</div>`;
+      return;
+    }
+    scoresList.innerHTML = ranked
+      .slice(0, 15)
+      .map((e, i) => {
+        const badge = e.cleared ? " · CLEAR" : ` · L${e.levelsCleared || 0}/${LEVELS.length}`;
+        return `<div class="score-row${i === 0 ? " top" : ""}">
+          <div class="rank">#${i + 1}</div>
+          <div>
+            <div class="who">${escapeHtml(e.name)}</div>
+            <div class="meta">${formatDate(e.date)}${badge}</div>
+          </div>
+          <div class="pts">${formatScore(e.score)}</div>
+        </div>`;
+      })
+      .join("");
+  }
+
+  function showTitle() {
+    state.mode = "title";
+    titlePanel.classList.remove("hidden");
+    endPanel.classList.add("hidden");
+    scoresPanel.classList.add("hidden");
+    topbar.classList.add("hidden");
+    hint.classList.add("hidden");
+    refreshHiPreview();
+  }
+
+  function showScores() {
+    state.mode = "scores";
+    titlePanel.classList.add("hidden");
+    endPanel.classList.add("hidden");
+    scoresPanel.classList.remove("hidden");
+    renderScoresList();
+  }
+
+  function cloneEntities(list) {
+    return list.map((e) => {
+      const copy = { ...e };
+      if (e.type === "horde") {
+        copy.alive = true;
+        copy.count = e.count;
+        delete copy._m;
+      }
+      if (e.type === "boss") {
+        copy.alive = true;
+        copy.hp = e.maxHp;
+      }
+      if (e.type === "gate" || e.type === "pickup") copy.hit = false;
+      if (e.type === "pickup" && e.hp != null) copy.hp = e.kind === "godzilla" ? e.hp : e.hp;
+      return copy;
+    });
+  }
+
+  function scaleEntitiesForLevel(entities, levelIndex) {
+    const L = levelIndex + 1; // 1..N
+    return entities.map((e) => {
+      if (e.type === "horde") {
+        // Harder to kill as levels climb: more HP per mob + denser packs
+        const hpEach = Math.max(1, Math.ceil(L * 0.7)); // L1:1 … L5:4 … L10:7
+        const count = Math.floor(e.count * (0.9 + L * 0.05));
+        return {
+          ...e,
+          hpEach,
+          count,
+          approach: 26 + L * 3.2,
+          contactDps: 14 + L * 2.4,
+        };
+      }
+      if (e.type === "boss") {
+        const hp = Math.floor(e.maxHp * (0.85 + L * 0.28)); // ~1.1x @L1 → ~3.6x @L10
+        return {
+          ...e,
+          hp,
+          maxHp: hp,
+          contactDps: 10 + L * 3.2,
+        };
+      }
+      if (e.type === "pickup" && e.hp != null) {
+        return { ...e, hp: Math.floor(e.hp * (0.95 + L * 0.1)) };
+      }
+      return { ...e };
+    });
+  }
+
+  function buildLevel() {
+    const level = LEVELS[state.levelIndex];
+    state.entities = scaleEntitiesForLevel(cloneEntities(level.entities), state.levelIndex);
+    state.speed = level.speed;
+  }
+
+  function startRun(fromBeginning) {
+    if (fromBeginning) {
+      state.levelIndex = 0;
+      state.totalDamage = 0;
+      state.gunnerBonus = 0;
+      state.levelsCleared = 0;
+      state.carriedUnits = null;
+      state.levelStartUnits = null;
+      state.runId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    }
+    startLevel();
+  }
+
+  function startLevel() {
+    const level = LEVELS[state.levelIndex];
+    // Persist army across bridges; only a fresh run uses the level's startUnits
+    const units =
+      state.carriedUnits != null
+        ? Math.max(0, Math.floor(state.carriedUnits))
+        : level.startUnits;
+    state.levelStartUnits = units;
+
+    Object.assign(state, {
+      mode: "play",
+      t: 0,
+      scroll: 0,
+      playerX: 0.5,
+      units,
+      weapon: "crossbow",
+      fireCd: 0,
+      bullets: [],
+      particles: [],
+      floatTexts: [],
+      worldZ: 0,
+      scoreDamage: 0,
+      shake: 0,
+      dragging: false,
+    });
+    buildLevel();
+    titlePanel.classList.add("hidden");
+    endPanel.classList.add("hidden");
+    scoresPanel.classList.add("hidden");
+    topbar.classList.remove("hidden");
+    hint.classList.remove("hidden");
+    updateHud();
+  }
+
+  function resetGame() {
+    state.playerName = normalizeName(playerNameInput.value);
+    playerNameInput.value = state.playerName;
+    persistName(state.playerName);
+    startRun(true);
+  }
+
+  function onEndButton() {
+    if (state.mode === "win") {
+      state.levelIndex += 1;
+      // carriedUnits already set in showEnd
+      startLevel();
+      return;
+    }
+    if (state.mode === "clear") {
+      startRun(true);
+      return;
+    }
+    // lose: retry same level with the army you entered with
+    state.carriedUnits = state.levelStartUnits;
+    startLevel();
+  }
+
+  function showEnd(win) {
+    state.totalDamage += state.scoreDamage;
+    hint.classList.add("hidden");
+    endPanel.classList.remove("hidden");
+    scoresPanel.classList.add("hidden");
+
+    if (!win) {
+      state.mode = "lose";
+      const entry = upsertRunScore({ cleared: false });
+      endTitle.textContent = "DEFEAT";
+      endTitle.style.color = "#ff6b6b";
+      endMsg.textContent = `${LEVELS[state.levelIndex].name} failed. Damage: ${Math.floor(state.scoreDamage)}`;
+      endScoreNote.innerHTML = `Run score: <strong>${formatScore(entry.score)}</strong> saved for ${escapeHtml(entry.name)}`;
+      document.getElementById("retryBtn").textContent = "Retry Level";
+      refreshHiPreview();
+      return;
+    }
+
+    const unitsAtClear = Math.max(0, Math.floor(state.units));
+    state.carriedUnits = unitsAtClear;
+    const clearBonus = gunnerClearBonus(unitsAtClear);
+    state.gunnerBonus += clearBonus;
+    state.levelsCleared = state.levelIndex + 1;
+
+    const last = state.levelIndex >= LEVELS.length - 1;
+    if (last) {
+      state.mode = "clear";
+      const entry = upsertRunScore({ cleared: true });
+      endTitle.textContent = "CAMPAIGN CLEAR";
+      endTitle.style.color = "#ffe27a";
+      endMsg.textContent = `All ${LEVELS.length} bridges cleared! Gunners: ${formatUnits(unitsAtClear)}`;
+      endScoreNote.innerHTML = `Final score: <strong>${formatScore(entry.score)}</strong> · gunner bonus <strong>${formatScore(state.gunnerBonus)}</strong>`;
+      document.getElementById("retryBtn").textContent = "Play Again";
+      refreshHiPreview();
+      return;
+    }
+
+    state.mode = "win";
+    const entry = upsertRunScore({ cleared: false });
+    const nextName = LEVELS[state.levelIndex + 1].name;
+    endTitle.textContent = "BRIDGE CLEAR";
+    endTitle.style.color = "#7CFFB2";
+    endMsg.textContent = `${LEVELS[state.levelIndex].name} done! ${formatUnits(unitsAtClear)} gunners carry to ${nextName}`;
+    endScoreNote.innerHTML = `+${formatScore(clearBonus)} gunner pts · score <strong>${formatScore(entry.score)}</strong>`;
+    document.getElementById("retryBtn").textContent = "Next Level";
+  }
+
+  function updateHud() {
+    unitChip.textContent = formatUnits(state.units);
+    levelChip.textContent = `LVL ${state.levelIndex + 1}/${LEVELS.length}`;
+    nameChip.textContent = state.playerName;
+  }
+
+  function gateLabel(op, value) {
+    if (op === "x") return `×${value}`;
+    if (op === "/") return `÷${value}`;
+    return `${op}${value}`;
+  }
+
+  // Perspective helpers
+  function zToScreen(z) {
+    const rel = z - state.worldZ;
+    // Map world z ahead of player into screen Y (far = top)
+    const near = -40;
+    const far = 520;
+    const t = 1 - (rel - near) / (far - near);
+    const y = bridgeBotY + (bridgeTopY - bridgeBotY) * clamp(t, -0.2, 1.15);
+    const scale = lerp(1.15, 0.28, clamp(t, 0, 1));
+    const halfW = lerp(bridgeBotW, bridgeTopW, clamp(t, 0, 1)) / 2;
+    return { y, scale, halfW, t, visible: t > -0.15 && t < 1.2 };
+  }
+
+  function xToScreen(nx, halfW) {
+    return W / 2 + (nx - 0.5) * 2 * halfW;
+  }
+
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function rand(a, b) { return a + Math.random() * (b - a); }
+
+  // Input
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") state.keys.left = true;
+    if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") state.keys.right = true;
+    if (e.key === "Enter" && state.mode === "title" && document.activeElement === playerNameInput) {
+      e.preventDefault();
+      resetGame();
+      return;
+    }
+    if ((e.key === "Enter" || e.key === " ") && state.mode === "title" && document.activeElement !== playerNameInput) resetGame();
+    if ((e.key === "Enter" || e.key === " ") && (state.mode === "win" || state.mode === "lose" || state.mode === "clear")) onEndButton();
+    if (e.key === "Escape" && state.mode === "scores") showTitle();
+  });
+  window.addEventListener("keyup", (e) => {
+    if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") state.keys.left = false;
+    if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") state.keys.right = false;
+  });
+
+  function pointerToNormX(clientX) {
+    const rect = canvas.getBoundingClientRect();
+    const x = ((clientX - rect.left) / rect.width) * W;
+    const s = zToScreen(state.worldZ + 10);
+    const half = s.halfW;
+    return clamp((x - W / 2) / (2 * half) + 0.5, 0.08, 0.92);
+  }
+
+  canvas.addEventListener("pointerdown", (e) => {
+    if (state.mode !== "play") return;
+    state.dragging = true;
+    state.playerX = pointerToNormX(e.clientX);
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    if (!state.dragging || state.mode !== "play") return;
+    state.playerX = pointerToNormX(e.clientX);
+  });
+  canvas.addEventListener("pointerup", () => { state.dragging = false; });
+  canvas.addEventListener("pointercancel", () => { state.dragging = false; });
+
+  document.getElementById("startBtn").onclick = resetGame;
+  document.getElementById("retryBtn").onclick = onEndButton;
+  document.getElementById("scoresBtn").onclick = showScores;
+  document.getElementById("scoresBackBtn").onclick = showTitle;
+  document.getElementById("menuBtn").onclick = () => {
+    // Ensure current run progress is stored before returning to menu
+    if (state.mode === "lose" || state.mode === "clear" || state.mode === "win") {
+      // already upserted in showEnd
+    }
+    showTitle();
+  };
+  document.getElementById("clearScoresBtn").onclick = clearHighScores;
+  document.getElementById("titleClearScoresBtn").onclick = clearHighScores;
+
+  function clearHighScores() {
+    if (!loadScores().length) {
+      alert("No high scores to clear.");
+      return;
+    }
+    if (confirm("Clear all high scores on this device?")) {
+      saveScores([]);
+      renderScoresList();
+      refreshHiPreview();
+    }
+  }
+
+  playerNameInput.addEventListener("change", () => {
+    const name = normalizeName(playerNameInput.value);
+    playerNameInput.value = name === "Hero" && !playerNameInput.value.trim() ? "" : name;
+    if (playerNameInput.value.trim()) persistName(name);
+  });
+
+  // Restore name + high-score preview from previous sessions
+  const savedName = loadSavedName();
+  if (savedName) playerNameInput.value = savedName;
+  state.playerName = normalizeName(savedName || playerNameInput.value);
+  refreshHiPreview();
+
+  function applyGate(g) {
+    if (g.op === "+") state.units += g.value;
+    else if (g.op === "-") state.units -= g.value;
+    else if (g.op === "x") state.units *= g.value;
+    else if (g.op === "/") state.units = g.value > 0 ? state.units / g.value : state.units;
+    state.units = Math.max(0, Math.floor(state.units));
+    floatText(state.playerX, 40, gateLabel(g.op, g.value), g.color);
+    updateHud();
+    spawnBurst(state.playerX, 30, g.color, 14);
+    if (state.units <= 0) {
+      state.units = 0;
+      updateHud();
+      showEnd(false);
+    }
+  }
+
+  function floatText(nx, zOff, text, color) {
+    state.floatTexts.push({ nx, z: state.worldZ + zOff, text, color, life: 1 });
+  }
+
+  function spawnBurst(nx, zOff, color, n) {
+    for (let i = 0; i < n; i++) {
+      state.particles.push({
+        nx, z: state.worldZ + zOff,
+        vx: rand(-0.4, 0.4), vz: rand(-40, 40),
+        life: rand(0.4, 0.9), color, size: rand(2, 5),
+      });
+    }
+  }
+
+  function fireRate() {
+    const base = state.weapon === "gatling" ? 0.035 : 0.09;
+    const unitBonus = Math.min(0.05, state.units * 0.002);
+    return Math.max(0.02, base - unitBonus);
+  }
+
+  function fireDamage() {
+    const w = state.weapon === "gatling" ? 1.4 : 1;
+    const n = Math.max(0, state.units);
+    // Scales with full army size (diminishing) — no hard unit cap
+    return w * (1 + Math.log2(1 + n) * 0.85 + Math.min(n, 80) * 0.04);
+  }
+
+  function spawnBullets() {
+    const army = Math.max(1, Math.floor(state.units));
+    // Visual stream count capped for performance; damage uses full army
+    const streams = Math.min(14, 1 + Math.floor(Math.log2(1 + army) * 2.2));
+    const spread = Math.min(0.28, 0.02 + streams * 0.014);
+    for (let i = 0; i < streams; i++) {
+      const t = streams === 1 ? 0 : (i / (streams - 1) - 0.5);
+      state.bullets.push({
+        nx: state.playerX + t * spread,
+        z: state.worldZ + 25,
+        vz: 520,
+        dmg: fireDamage() / Math.max(1, streams * 0.65),
+        life: 1.2,
+      });
+    }
+  }
+
+  function pulseShake(amount = 0.12) {
+    // Short capped impulse — never stacks into a lasting rumble
+    state.shake = Math.min(0.16, Math.max(state.shake, amount));
+  }
+
+  function update(dt) {
+    if (state.mode !== "play") return;
+    state.t += dt;
+    // Fast decay so shake dies within ~0.15s after the last pulse
+    state.shake = Math.max(0, state.shake - dt * 4.5);
+    if (state.shake < 0.02) state.shake = 0;
+
+    // Movement
+    if (!state.dragging) {
+      const steer = (state.keys.right ? 1 : 0) - (state.keys.left ? 1 : 0);
+      state.playerX = clamp(state.playerX + steer * 1.1 * dt, 0.08, 0.92);
+    }
+
+    state.worldZ += state.speed * dt;
+
+    // Auto fire
+    state.fireCd -= dt;
+    if (state.fireCd <= 0 && state.units > 0) {
+      spawnBullets();
+      state.fireCd = fireRate();
+    }
+
+    // Bullets
+    for (const b of state.bullets) {
+      b.z += b.vz * dt;
+      b.life -= dt;
+    }
+    state.bullets = state.bullets.filter((b) => b.life > 0);
+
+    // Particles / float text
+    for (const p of state.particles) {
+      p.nx += p.vx * dt;
+      p.z += p.vz * dt;
+      p.life -= dt;
+    }
+    state.particles = state.particles.filter((p) => p.life > 0);
+    for (const f of state.floatTexts) f.life -= dt;
+    state.floatTexts = state.floatTexts.filter((f) => f.life > 0);
+
+    // Gate rows: cross once, pick nearest overlapping gate (wide reds are hard to dodge)
+    {
+      const due = [];
+      for (const e of state.entities) {
+        if (e.type !== "gate" || e.hit) continue;
+        const dz = e.z - state.worldZ;
+        if (dz < 32 && dz > -8) {
+          if (Math.abs(state.playerX - e.x) <= (e.reach ?? 0.2)) due.push(e);
+        } else if (dz < -35) {
+          e.hit = true;
+        }
+      }
+      if (due.length) {
+        due.sort((a, b) => Math.abs(state.playerX - a.x) - Math.abs(state.playerX - b.x));
+        const chosen = due[0];
+        for (const e of state.entities) {
+          if (e.type === "gate" && Math.abs(e.z - chosen.z) < 1) e.hit = true;
+        }
+        applyGate(chosen);
+      }
+    }
+
+    for (const e of state.entities) {
+      if (e.type === "pickup" && !e.hit) {
+        const dz = e.z - state.worldZ;
+        // Shootable pedestal
+        if (e.kind === "godzilla" && e.hp != null) {
+          for (const b of state.bullets) {
+            if (Math.abs(b.z - e.z) < 30 && Math.abs(b.nx - e.x) < 0.18) {
+              e.hp -= b.dmg;
+              b.life = 0;
+              state.scoreDamage += b.dmg;
+              spawnBurst(e.x, e.z - state.worldZ, "#fff", 3);
+              if (e.hp <= 0) {
+                e.hit = true;
+                state.weapon = "gatling";
+                state.units += 4;
+                floatText(e.x, 50, "GATLING!", "#ffe27a");
+                updateHud();
+                pulseShake(0.1);
+              }
+            }
+          }
+        } else if (e.kind === "gatling") {
+          if (dz < 35 && dz > -10 && Math.abs(state.playerX - e.x) < 0.2) {
+            e.hit = true;
+            state.weapon = "gatling";
+            state.units += 2;
+            floatText(e.x, 40, "GATLING +2", "#ffe27a");
+            spawnBurst(e.x, 30, "#fff", 18);
+            updateHud();
+          }
+        }
+        if (dz < -50) e.hit = true;
+      }
+
+      if (e.type === "horde" && e.alive) {
+        // Horde creeps toward player; later levels advance faster
+        e.z -= (e.approach || 28) * dt;
+        const members = e._m || (e._m = makeHordeMembers(e));
+        // Bullet hits
+        for (const b of state.bullets) {
+          if (b.life <= 0) continue;
+          if (Math.abs(b.z - e.z) < 55 && Math.abs(b.nx - e.x) < e.width * 0.55) {
+            // kill a member
+            const m = members.find((mm) => mm.hp > 0);
+            if (m) {
+              m.hp -= b.dmg;
+              b.life = 0;
+              state.scoreDamage += b.dmg;
+              if (m.hp <= 0) {
+                e.count -= 1;
+                spawnBurst(e.x + m.ox, e.z - state.worldZ + m.oz, "#c0392b", 4);
+              }
+            }
+          }
+        }
+        if (e.count <= 0) {
+          e.alive = false;
+          floatText(e.x, e.z - state.worldZ, "CLEARED", "#2ecc71");
+        }
+        // Contact damage / defeat
+        const dz = e.z - state.worldZ;
+        if (dz < 45 && e.alive) {
+          const dps = e.contactDps || 18;
+          const loss = Math.min(state.units, Math.ceil(dt * dps));
+          if (loss > 0) {
+            state.units -= loss;
+            updateHud();
+            // Occasional light tap — don't refresh shake every frame
+            if (Math.random() < 0.12) pulseShake(0.08);
+            if (Math.random() < 0.3) spawnBurst(state.playerX, 20, "#e74c3c", 6);
+          }
+          if (state.units <= 0) {
+            state.units = 0;
+            showEnd(false);
+          }
+        }
+      }
+
+      if (e.type === "boss" && e.alive) {
+        for (const b of state.bullets) {
+          if (b.life <= 0) continue;
+          if (Math.abs(b.z - e.z) < 40 && Math.abs(b.nx - e.x) < 0.2) {
+            e.hp -= b.dmg;
+            b.life = 0;
+            state.scoreDamage += b.dmg;
+            spawnBurst(e.x, e.z - state.worldZ, "#ff9f43", 5);
+            if (e.hp <= 0) {
+              e.alive = false;
+              floatText(e.x, e.z - state.worldZ, "BOSS DOWN", "#ffe27a");
+              state.units += 6;
+              updateHud();
+              pulseShake(0.14);
+              spawnBurst(e.x, e.z - state.worldZ, "#fff", 30);
+            }
+          }
+        }
+        const dz = e.z - state.worldZ;
+        if (dz < 50 && e.alive) {
+          state.units -= dt * (e.contactDps || 10);
+          updateHud();
+          if (Math.random() < 0.1) pulseShake(0.07);
+          if (state.units <= 0) {
+            state.units = 0;
+            showEnd(false);
+          }
+        }
+      }
+
+      if (e.type === "finish") {
+        if (state.worldZ > e.z - 20) showEnd(true);
+      }
+    }
+  }
+
+  function makeHordeMembers(e) {
+    const arr = [];
+    // Cap drawn/simulated agents for performance; combat still uses e.count
+    const visual = Math.min(e.count, 140);
+    const hp = e.hpEach || 1;
+    for (let i = 0; i < visual; i++) {
+      arr.push({
+        ox: rand(-e.width / 2, e.width / 2),
+        oz: rand(-40, 40),
+        hp,
+        hue: rand(70, 110),
+      });
+    }
+    // Extra phantom HP pool so leftover count beyond visuals still takes shots
+    const leftover = e.count - visual;
+    if (leftover > 0) {
+      for (let i = 0; i < leftover; i++) {
+        arr.push({
+          ox: rand(-e.width / 4, e.width / 4),
+          oz: rand(-20, 20),
+          hp,
+          hue: rand(70, 110),
+          hidden: true,
+        });
+      }
+    }
+    return arr;
+  }
+
+  // Drawing
+  function drawBackground() {
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, "#8ec8e0");
+    g.addColorStop(0.45, "#6aa7c4");
+    g.addColorStop(1, "#4a7f9a");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    // Distant ruins
+    ctx.save();
+    ctx.globalAlpha = 0.28;
+    ctx.fillStyle = "#2f4f5f";
+    const drift = (state.worldZ * 0.05) % 200;
+    for (let i = -1; i < 6; i++) {
+      const x = 40 + i * 110 - drift;
+      const h = 120 + (i % 3) * 40;
+      roundRect(x, 120, 36, h, 4);
+      ctx.fill();
+      roundRect(x + 50, 160, 28, h * 0.7, 4);
+      ctx.fill();
+      // arch
+      ctx.beginPath();
+      ctx.moveTo(x + 90, 220);
+      ctx.lineTo(x + 90, 160);
+      ctx.quadraticCurveTo(x + 115, 130, x + 140, 160);
+      ctx.lineTo(x + 140, 220);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Fog bands
+    ctx.fillStyle = "rgba(200, 230, 245, 0.18)";
+    ctx.fillRect(0, 180, W, 90);
+    ctx.fillStyle = "rgba(180, 215, 235, 0.12)";
+    ctx.fillRect(0, 300, W, 120);
+  }
+
+  function drawBridge() {
+    const topHalf = bridgeTopW / 2;
+    const botHalf = bridgeBotW / 2;
+
+    // Void sides
+    ctx.fillStyle = "rgba(90, 150, 180, 0.35)";
+    ctx.beginPath();
+    ctx.moveTo(0, bridgeTopY - 20);
+    ctx.lineTo(W / 2 - topHalf, bridgeTopY);
+    ctx.lineTo(W / 2 - botHalf, bridgeBotY);
+    ctx.lineTo(0, H);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(W, bridgeTopY - 20);
+    ctx.lineTo(W / 2 + topHalf, bridgeTopY);
+    ctx.lineTo(W / 2 + botHalf, bridgeBotY);
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fill();
+
+    // Deck
+    const deck = ctx.createLinearGradient(0, bridgeTopY, 0, bridgeBotY);
+    deck.addColorStop(0, "#b8c0c8");
+    deck.addColorStop(1, "#8e97a1");
+    ctx.fillStyle = deck;
+    ctx.beginPath();
+    ctx.moveTo(W / 2 - topHalf, bridgeTopY);
+    ctx.lineTo(W / 2 + topHalf, bridgeTopY);
+    ctx.lineTo(W / 2 + botHalf, bridgeBotY);
+    ctx.lineTo(W / 2 - botHalf, bridgeBotY);
+    ctx.closePath();
+    ctx.fill();
+
+    // Plank lines scrolling
+    ctx.strokeStyle = "rgba(70, 80, 90, 0.25)";
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 18; i++) {
+      const z = state.worldZ + i * 40 - (state.worldZ % 40);
+      const s = zToScreen(z);
+      if (!s.visible) continue;
+      ctx.beginPath();
+      ctx.moveTo(W / 2 - s.halfW + 8, s.y);
+      ctx.lineTo(W / 2 + s.halfW - 8, s.y);
+      ctx.stroke();
+    }
+
+    // Side walls + torches
+    drawRail(-1);
+    drawRail(1);
+  }
+
+  function drawRail(side) {
+    for (let i = 0; i < 14; i++) {
+      const z = state.worldZ + i * 55 - (state.worldZ % 55) + 20;
+      const s = zToScreen(z);
+      if (!s.visible) continue;
+      const x = W / 2 + side * (s.halfW - 6 * s.scale);
+      const h = 18 * s.scale;
+      const w = 10 * s.scale;
+      ctx.fillStyle = "#7a848e";
+      roundRect(x - w / 2, s.y - h, w, h + 4, 2);
+      ctx.fill();
+      // brazier
+      ctx.fillStyle = "#5c6570";
+      ctx.beginPath();
+      ctx.ellipse(x, s.y - h, 7 * s.scale, 3 * s.scale, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // flame
+      const flicker = 0.7 + 0.3 * Math.sin(state.t * 12 + i);
+      ctx.fillStyle = `rgba(255, ${140 + 40 * flicker}, 40, ${0.85})`;
+      ctx.beginPath();
+      ctx.moveTo(x, s.y - h - 16 * s.scale * flicker);
+      ctx.quadraticCurveTo(x + 6 * s.scale, s.y - h - 4 * s.scale, x, s.y - h);
+      ctx.quadraticCurveTo(x - 6 * s.scale, s.y - h - 4 * s.scale, x, s.y - h - 16 * s.scale * flicker);
+      ctx.fill();
+    }
+
+    // continuous low wall
+    ctx.strokeStyle = "rgba(90, 100, 110, 0.7)";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    const a = zToScreen(state.worldZ - 20);
+    const b = zToScreen(state.worldZ + 500);
+    ctx.moveTo(W / 2 + side * a.halfW, a.y);
+    ctx.lineTo(W / 2 + side * b.halfW, b.y);
+    ctx.stroke();
+  }
+
+  function drawGate(e) {
+    const s = zToScreen(e.z);
+    if (!s.visible || e.hit) return;
+    const x = xToScreen(e.x, s.halfW);
+    const reach = e.reach ?? 0.2;
+    const pixelW = clamp(s.halfW * 2 * reach * 0.95, 48 * s.scale, s.halfW * 1.75);
+    const h = (isBadOp(e.op) ? 54 : 48) * s.scale;
+    ctx.save();
+    ctx.translate(x, s.y - h * 0.35);
+    ctx.fillStyle = e.color;
+    roundRect(-pixelW / 2 - 5, -h / 2, 7, h, 3); ctx.fill();
+    roundRect(pixelW / 2 - 2, -h / 2, 7, h, 3); ctx.fill();
+    ctx.globalAlpha = 0.92;
+    ctx.fillStyle = e.color;
+    roundRect(-pixelW / 2, -h / 2 + 4, pixelW, h - 8, 6);
+    ctx.fill();
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = Math.max(2, 3 * s.scale);
+    roundRect(-pixelW / 2, -h / 2 + 4, pixelW, h - 8, 6);
+    ctx.stroke();
+    ctx.fillStyle = "#fff";
+    const fontSize = Math.max(11, Math.min(30, pixelW * 0.28));
+    ctx.font = `800 ${fontSize}px "Exo 2"`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = "#000";
+    const label = gateLabel(e.op, e.value);
+    ctx.strokeText(label, 0, 2);
+    ctx.fillText(label, 0, 2);
+    ctx.restore();
+  }
+
+  function drawPickup(e) {
+    if (e.hit) return;
+    const s = zToScreen(e.z);
+    if (!s.visible) return;
+    const x = xToScreen(e.x, s.halfW);
+    const r = 28 * s.scale;
+    ctx.save();
+    ctx.translate(x, s.y - r);
+    // cylinder
+    const g = ctx.createLinearGradient(-r, 0, r, 0);
+    g.addColorStop(0, "#dfe6ee");
+    g.addColorStop(0.5, "#ffffff");
+    g.addColorStop(1, "#c5ced8");
+    ctx.fillStyle = g;
+    roundRect(-r * 0.7, -r * 1.6, r * 1.4, r * 2.2, 8);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(0,0,0,0.2)";
+    ctx.stroke();
+
+    ctx.fillStyle = "#111";
+    ctx.font = `${Math.max(10, 14 * s.scale)}px "Exo 2"`;
+    ctx.textAlign = "center";
+    if (e.kind === "gatling") {
+      ctx.fillText("GATLING", 0, -r * 0.2);
+      // gun icon-ish
+      ctx.fillStyle = "#333";
+      roundRect(-10 * s.scale, 4 * s.scale, 20 * s.scale, 8 * s.scale, 2);
+      ctx.fill();
+    } else {
+      ctx.fillText("KAIJU", 0, 0);
+      // mini head
+      ctx.fillStyle = "#2d3436";
+      ctx.beginPath();
+      ctx.ellipse(0, -r * 1.1, 16 * s.scale, 14 * s.scale, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#ff6b35";
+      ctx.beginPath();
+      ctx.arc(-5 * s.scale, -r * 1.15, 3 * s.scale, 0, Math.PI * 2);
+      ctx.arc(5 * s.scale, -r * 1.15, 3 * s.scale, 0, Math.PI * 2);
+      ctx.fill();
+      if (e.hp != null) {
+        const pct = clamp(e.hp / 120, 0, 1);
+        ctx.fillStyle = "rgba(0,0,0,0.4)";
+        roundRect(-r, r * 0.85, r * 2, 6, 3); ctx.fill();
+        ctx.fillStyle = "#e74c3c";
+        roundRect(-r, r * 0.85, r * 2 * pct, 6, 3); ctx.fill();
+      }
+    }
+    // energy swooshes
+    ctx.strokeStyle = "rgba(255,255,255,0.7)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(0, -r * 0.5, r * 1.1, -1.2, -0.2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawHorde(e) {
+    if (!e.alive) return;
+    const s = zToScreen(e.z);
+    if (!s.visible) return;
+    const members = e._m || (e._m = makeHordeMembers(e));
+    for (const m of members) {
+      if (m.hp <= 0 || m.hidden) continue;
+      const ms = zToScreen(e.z + m.oz * 0.4);
+      if (!ms.visible) continue;
+      const x = xToScreen(e.x + m.ox, ms.halfW);
+      const size = 10 * ms.scale;
+      ctx.fillStyle = `hsl(${m.hue}, 35%, 38%)`;
+      ctx.beginPath();
+      ctx.ellipse(x, ms.y - size, size * 0.55, size * 0.9, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = `hsl(${m.hue}, 30%, 48%)`;
+      ctx.beginPath();
+      ctx.arc(x, ms.y - size * 1.7, size * 0.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // count badge
+    const cx = xToScreen(e.x, s.halfW);
+    ctx.fillStyle = "rgba(20,20,20,0.55)";
+    roundRect(cx - 22, s.y - 70 * s.scale, 44, 22, 8);
+    ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.font = `800 ${Math.max(11, 14 * s.scale)}px "Exo 2"`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(String(Math.max(0, e.count)), cx, s.y - 59 * s.scale);
+  }
+
+  function drawBoss(e) {
+    if (!e.alive) return;
+    const s = zToScreen(e.z);
+    if (!s.visible) return;
+    const x = xToScreen(e.x, s.halfW);
+    const sc = s.scale;
+    ctx.save();
+    ctx.translate(x, s.y);
+
+    // pedestal
+    ctx.fillStyle = "#eef2f6";
+    ctx.beginPath();
+    ctx.ellipse(0, -8 * sc, 36 * sc, 12 * sc, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (e.kind === "godzilla") {
+      // body
+      const body = ctx.createLinearGradient(-20, -120 * sc, 20, 0);
+      body.addColorStop(0, "#3d3a38");
+      body.addColorStop(1, "#1e1c1b");
+      ctx.fillStyle = body;
+      ctx.beginPath();
+      ctx.moveTo(0, -130 * sc);
+      ctx.quadraticCurveTo(40 * sc, -90 * sc, 28 * sc, -20 * sc);
+      ctx.lineTo(-28 * sc, -20 * sc);
+      ctx.quadraticCurveTo(-40 * sc, -90 * sc, 0, -130 * sc);
+      ctx.fill();
+      // fins
+      ctx.fillStyle = "#ff6b35";
+      for (let i = 0; i < 4; i++) {
+        const fy = -40 * sc - i * 18 * sc;
+        ctx.beginPath();
+        ctx.moveTo(8 * sc, fy);
+        ctx.lineTo(22 * sc, fy - 10 * sc);
+        ctx.lineTo(8 * sc, fy - 18 * sc);
+        ctx.fill();
+      }
+      // eyes
+      ctx.fillStyle = "#ff3b3b";
+      ctx.beginPath();
+      ctx.arc(-8 * sc, -100 * sc, 4 * sc, 0, Math.PI * 2);
+      ctx.arc(8 * sc, -100 * sc, 4 * sc, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      // ogre
+      ctx.fillStyle = "#5a8f4a";
+      roundRect(-26 * sc, -100 * sc, 52 * sc, 90 * sc, 12 * sc);
+      ctx.fill();
+      ctx.fillStyle = "#4a3a2a";
+      roundRect(-30 * sc, -55 * sc, 60 * sc, 40 * sc, 6 * sc);
+      ctx.fill();
+      ctx.fillStyle = "#6aa85a";
+      ctx.beginPath();
+      ctx.arc(0, -110 * sc, 22 * sc, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#222";
+      ctx.beginPath();
+      ctx.arc(-8 * sc, -112 * sc, 3 * sc, 0, Math.PI * 2);
+      ctx.arc(8 * sc, -112 * sc, 3 * sc, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // hp bar
+    const pct = clamp(e.hp / e.maxHp, 0, 1);
+    ctx.fillStyle = "rgba(0,0,0,0.45)";
+    roundRect(-40 * sc, -150 * sc, 80 * sc, 8 * sc, 4);
+    ctx.fill();
+    ctx.fillStyle = "#e74c3c";
+    roundRect(-40 * sc, -150 * sc, 80 * sc * pct, 8 * sc, 4);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawPlayer() {
+    const s = zToScreen(state.worldZ + 8);
+    const n = Math.min(16, Math.max(1, Math.floor(state.units)));
+    const cols = Math.ceil(Math.sqrt(n));
+    const rows = Math.ceil(n / cols);
+
+    for (let i = 0; i < n; i++) {
+      const col = i % cols;
+      const row = Math.floor(i / cols);
+      const ox = (col - (cols - 1) / 2) * 0.045;
+      const oz = row * 10;
+      const ps = zToScreen(state.worldZ + 8 + oz);
+      const x = xToScreen(clamp(state.playerX + ox, 0.05, 0.95), ps.halfW);
+      drawKnight(x, ps.y, ps.scale, state.weapon);
+    }
+
+    // shield bubble if few units / early
+    if (state.weapon === "crossbow" && state.units <= 4) {
+      const x = xToScreen(state.playerX, s.halfW);
+      ctx.strokeStyle = "rgba(100, 180, 255, 0.55)";
+      ctx.fillStyle = "rgba(80, 160, 255, 0.12)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(x, s.y - 20 * s.scale, 48 * s.scale, 36 * s.scale, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+  }
+
+  function drawKnight(x, y, sc, weapon) {
+    ctx.save();
+    ctx.translate(x, y);
+    // shadow
+    ctx.fillStyle = "rgba(0,0,0,0.25)";
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 12 * sc, 5 * sc, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // legs
+    ctx.fillStyle = "#2a4d9c";
+    roundRect(-7 * sc, -18 * sc, 5 * sc, 16 * sc, 2); ctx.fill();
+    roundRect(2 * sc, -18 * sc, 5 * sc, 16 * sc, 2); ctx.fill();
+    // body
+    const armor = ctx.createLinearGradient(-10 * sc, -40 * sc, 10 * sc, -10 * sc);
+    armor.addColorStop(0, "#6aa0ff");
+    armor.addColorStop(1, "#2f5fd0");
+    ctx.fillStyle = armor;
+    roundRect(-10 * sc, -40 * sc, 20 * sc, 24 * sc, 4 * sc);
+    ctx.fill();
+    // head
+    ctx.fillStyle = "#cfd8e6";
+    ctx.beginPath();
+    ctx.arc(0, -48 * sc, 7 * sc, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#3d7cff";
+    roundRect(-8 * sc, -55 * sc, 16 * sc, 6 * sc, 2);
+    ctx.fill();
+    // weapon
+    if (weapon === "gatling") {
+      ctx.fillStyle = "#b0b8c0";
+      roundRect(6 * sc, -36 * sc, 22 * sc, 8 * sc, 2);
+      ctx.fill();
+      ctx.fillStyle = "#888";
+      for (let i = 0; i < 3; i++) {
+        ctx.fillRect(26 * sc, -35 * sc + i * 2.5 * sc, 10 * sc, 1.5 * sc);
+      }
+      // muzzle flash
+      if (Math.sin(state.t * 60) > 0.2) {
+        ctx.fillStyle = "rgba(255,200,80,0.9)";
+        ctx.beginPath();
+        ctx.arc(38 * sc, -32 * sc, 4 * sc, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else {
+      ctx.fillStyle = "#9ad0ff";
+      roundRect(6 * sc, -34 * sc, 16 * sc, 5 * sc, 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawBullets() {
+    for (const b of state.bullets) {
+      const s = zToScreen(b.z);
+      if (!s.visible) continue;
+      const x = xToScreen(b.nx, s.halfW);
+      const len = 28 * s.scale;
+      const g = ctx.createLinearGradient(x, s.y, x, s.y - len);
+      g.addColorStop(0, "rgba(255, 180, 60, 0)");
+      g.addColorStop(0.4, "#ffb347");
+      g.addColorStop(1, "#fff");
+      ctx.strokeStyle = g;
+      ctx.lineWidth = Math.max(1.5, 3 * s.scale);
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(x, s.y);
+      ctx.lineTo(x, s.y - len);
+      ctx.stroke();
+    }
+  }
+
+  function drawParticles() {
+    for (const p of state.particles) {
+      const s = zToScreen(p.z);
+      if (!s.visible) continue;
+      const x = xToScreen(p.nx, s.halfW);
+      ctx.globalAlpha = clamp(p.life, 0, 1);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(x, s.y, p.size * s.scale, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    for (const f of state.floatTexts) {
+      const s = zToScreen(f.z);
+      if (!s.visible) continue;
+      const x = xToScreen(f.nx, s.halfW);
+      ctx.globalAlpha = clamp(f.life, 0, 1);
+      ctx.font = `800 ${Math.max(14, 22 * s.scale)}px "Exo 2"`;
+      ctx.textAlign = "center";
+      ctx.strokeStyle = "#000";
+      ctx.lineWidth = 4;
+      ctx.strokeText(f.text, x, s.y - 40 * (1 - f.life));
+      ctx.fillStyle = f.color;
+      ctx.fillText(f.text, x, s.y - 40 * (1 - f.life));
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  function drawDamageNumber() {
+    if (state.scoreDamage < 10 || state.mode !== "play") return;
+    ctx.save();
+    ctx.font = '800 42px "Black Ops One"';
+    ctx.textAlign = "right";
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = "#c0392b";
+    ctx.fillStyle = "#fff";
+    const n = String(Math.floor(state.scoreDamage));
+    ctx.strokeText(n, W - 24, 120);
+    ctx.fillText(n, W - 24, 120);
+    ctx.restore();
+  }
+
+  function roundRect(x, y, w, h, r) {
+    const rr = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+  }
+
+  function draw() {
+    ctx.save();
+    if (state.shake > 0) {
+      const amp = 2.5 * state.shake;
+      ctx.translate(rand(-amp, amp), rand(-amp, amp));
+    }
+
+    drawBackground();
+    drawBridge();
+
+    // Depth sort entities by z descending (far first)
+    const drawList = [...state.entities].sort((a, b) => b.z - a.z);
+    for (const e of drawList) {
+      if (e.type === "gate") drawGate(e);
+      else if (e.type === "pickup") drawPickup(e);
+      else if (e.type === "horde") drawHorde(e);
+      else if (e.type === "boss") drawBoss(e);
+    }
+
+    drawBullets();
+    drawPlayer();
+    drawParticles();
+    drawDamageNumber();
+
+    // finish banner hint
+    const finish = state.entities.find((e) => e.type === "finish");
+    if (finish) {
+      const s = zToScreen(finish.z);
+      if (s.visible) {
+        ctx.fillStyle = "rgba(255, 226, 122, 0.85)";
+        ctx.font = `800 ${Math.max(12, 20 * s.scale)}px "Exo 2"`;
+        ctx.textAlign = "center";
+        ctx.fillText("FINISH", W / 2, s.y);
+      }
+    }
+
+    ctx.restore();
+  }
+
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.033, (now - last) / 1000);
+    last = now;
+    update(dt);
+    draw();
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+  </script>
+</body>
+</html>
